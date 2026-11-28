@@ -1,0 +1,21 @@
+{
+  "name": "binilog",
+  "version": "1.0.0",
+  "description": "비니로그",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.binilog.app",
+    "productName": "비니로그",
+    "files": ["main.js", "index.html", "manifest.json", "sw.js", "icon.png", "icon-192.png", "icon.ico"],
+    "win": { "icon": "icon.ico", "target": "portable" },
+    "portable": { "artifactName": "binilog.exe" }
+  }
+}

@@ -1,0 +1,755 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>비니로그</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#BB88EE"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F8F5FC;--panel:#fff;--fg:#26222E;--mute:#6A6477;--line:#EBE4F4;--accent:#BB88EE;--hov:#B07AE8;--deep:#7A3FC2;--tint:#F4ECFC;--on:#2A1745;--rule:repeating-linear-gradient(transparent 0 23px,var(--line) 23px 24px);--body:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#16131D;--panel:#1E1A27;--fg:#EEEAF5;--mute:#A9A2B8;--line:#332D40;--deep:#D2B0F6;--tint:#2A2238;--on:#1E1230;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:12px/1.7 var(--body);letter-spacing:-.02em}
+main{max-width:600px;margin:0 auto;padding-block:28px 48px;padding-inline:16px;display:grid;gap:16px}
+h1{font:700 20px/1.3 var(--body);letter-spacing:-.03em;margin:0}
+h1::after{content:"";display:block;width:28px;height:3px;background:var(--accent);margin-top:8px}
+h2{font:700 14px/1.4 var(--body);letter-spacing:-.02em;margin:0 0 4px}
+.mute{color:var(--mute);font-size:11px;margin:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+progress{width:100%;height:6px;accent-color:var(--accent);margin:8px 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+li label{flex:1;min-width:0;display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer;overflow-wrap:anywhere}
+li input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+li input:checked+span{text-decoration:line-through;color:var(--mute)}
+button,input,select{font:inherit;letter-spacing:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button:hover:not(:disabled){background:var(--tint)}
+.add button,.logform>button,button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+.add button:hover,.logform>button:hover,button.main:hover{background:var(--hov)}
+.del{border:0;background:transparent;color:var(--mute);font-size:11px;padding:4px 6px}
+.add{display:flex;gap:8px;margin-top:10px}.add input{flex:1;min-width:0}
+.set{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{max-width:100%;overflow-wrap:anywhere}
+.tabs button[aria-pressed="true"],.menu button[aria-pressed="true"]{background:var(--tint);color:var(--deep);border-color:var(--accent);font-weight:700}
+.logform{display:grid;gap:8px;margin-top:10px}.logform input{justify-self:start}
+textarea{font:inherit;letter-spacing:inherit;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-height:96px;resize:vertical;line-height:24px;background-color:var(--panel);background-image:var(--rule);background-origin:content-box;background-attachment:local}
+#logs li{display:block;padding:12px 0}#logs .head strong{color:var(--deep)}
+#logs p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:24px;background-image:var(--rule)}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.photos button{padding:0;overflow:hidden;width:88px;height:88px}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.pick{font-size:11px;color:var(--mute);display:grid;gap:4px}.pick input{max-width:100%;padding:6px}
+#viewer{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;border:0;width:100%;border-radius:0}
+#viewer img{max-width:100%;max-height:100%}
+main,#lists,.logform,.pick{grid-template-columns:minmax(0,1fr)}.pick input{width:100%;min-width:0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.cal button{padding:4px 0;min-height:46px;line-height:1.3;font-size:12px}.cal button small{display:block;font-size:10px;min-height:13px}
+.cal button.all{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+.cal button.some{background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}.cal button.none{color:var(--mute);border-style:dashed}
+.cal button[aria-pressed="true"]{outline:2px solid var(--deep);outline-offset:-1px}
+.cal button:disabled{opacity:.4;cursor:default}
+#detail,#weeks{margin-top:12px;overflow-wrap:anywhere}#detail p,#weeks p{margin:4px 0}
+.pair{display:flex;gap:8px}.pair input{flex:1;min-width:0}
+#sums{margin-top:8px;font-variant-numeric:tabular-nums}
+#sums div{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#sums strong{display:block;font-size:14px}
+#coins li{justify-content:space-between;padding:8px 0}#coins li span{min-width:0;overflow-wrap:anywhere}
+#coins li.dayhead{display:block;padding:10px 0 4px;overflow-wrap:anywhere}.dayhead span{display:block}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.logform select,.logform input:not([type=date]):not([type=file]):not([type=checkbox]){justify-self:stretch;min-width:0}
+.pair>*{flex:1;min-width:0}.check{display:flex;gap:8px;align-items:center;font-size:11px}.check input{justify-self:start;width:16px;height:16px}
+.rows li{display:block;padding:10px 0;overflow-wrap:anywhere}.rows p{margin:2px 0;white-space:pre-wrap}
+.stat{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.stat p{margin:2px 0}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+</style>
+<main>
+<header><h1>비니로그</h1><p class="mute" id="status" role="status">불러오는 중…</p></header>
+<nav class="tabs" id="tabs" aria-label="게임 선택"></nav>
+<nav class="menu" id="menu" aria-label="메뉴"></nav>
+<div class="view" data-view="home">
+<section aria-labelledby="eventTitle"><h2 id="eventTitle">이벤트 D-day</h2><ul class="rows" id="events"></ul>
+<form class="logform" id="addEvent" data-game>
+<input id="eventName" maxlength="40" placeholder="이벤트 이름 (예: 픽업 종료)" aria-label="이벤트 이름" required>
+<label class="pick">끝나는 날<input type="date" id="eventDate" required></label>
+<button>이벤트 추가</button></form></section>
+<div id="lists" style="display:grid;gap:16px"></div>
+<section aria-labelledby="histTitle"><h2 id="histTitle">숙제 발자취</h2>
+<p id="cheer" style="margin:8px 0 0;font-weight:700"></p><p class="mute" id="tally"></p>
+<div class="nav"><button type="button" id="prev" aria-label="이전 달">‹</button><strong id="month"></strong><button type="button" id="next" aria-label="다음 달">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="mute" style="margin-top:8px">일일 숙제 기준 · ✓ 다 한 날 · 숫자는 일부 · – 체크 없는 날</p>
+<div id="detail" aria-live="polite"></div>
+<h3 style="font-size:15px;margin:14px 0 4px">주간 숙제</h3><div id="weeks"></div></section>
+</div>
+<div class="view" data-view="coin" hidden>
+<section aria-labelledby="goalTitle"><h2 id="goalTitle">재화 목표</h2><ul class="rows" id="goals"></ul>
+<form class="logform" id="addGoal" data-game>
+<input id="goalName" list="coinNames" maxlength="20" placeholder="재화 이름" aria-label="목표 재화 이름" autocomplete="off" required>
+<input id="goalAmt" inputmode="numeric" maxlength="19" placeholder="목표 수량" aria-label="목표 수량" required>
+<button>목표 정하기</button></form>
+<p class="mute" style="margin-top:8px">아래 재화 기록의 전체 합계로 계산해요. 같은 재화로 다시 정하면 목표가 바뀌어요.</p></section>
+<section aria-labelledby="coinTitle"><h2 id="coinTitle">재화</h2>
+<div id="sums"></div>
+<form class="logform" id="addCoin" data-game>
+<input type="date" id="coinDate" aria-label="재화 날짜" required>
+<input id="coinName" list="coinNames" maxlength="20" placeholder="재화 이름 (예: 골드, 다이아)" aria-label="재화 이름" autocomplete="off" style="justify-self:stretch">
+<datalist id="coinNames"></datalist>
+<div class="pair"><select id="coinKind" aria-label="얻음 또는 사용"><option value="1">얻음 +</option><option value="-1">사용 −</option></select>
+<input id="coinAmt" inputmode="numeric" maxlength="19" placeholder="수량" aria-label="수량"></div>
+<button>재화 기록하기</button></form>
+<p class="mute" id="coinMsg" role="alert" style="margin-top:8px" hidden></p>
+<ul id="coins" style="margin-top:10px"></ul>
+<button type="button" class="del" id="coinMore" hidden>더 보기</button></section>
+</div>
+<div class="view" data-view="log" hidden>
+<section aria-labelledby="logTitle"><h2 id="logTitle">기록</h2>
+<form class="logform" id="addLog" data-game>
+<input type="date" id="logDate" aria-label="기록 날짜" required>
+<textarea id="logText" maxlength="500" placeholder="오늘 한 일을 적어보세요" aria-label="기록 내용"></textarea>
+<label class="pick">사진 (최대 3장)<input type="file" id="logPhotos" accept="image/*" multiple></label>
+<button id="logSubmit">기록 남기기</button></form>
+<p class="mute" id="logMsg" role="alert" style="margin-top:8px" hidden></p>
+<p class="mute" id="logEmpty" style="margin-top:10px">아직 남긴 기록이 없어요.</p>
+<ul id="logs"></ul></section>
+</div>
+<div class="view" data-view="note" hidden>
+<nav class="tabs" id="noteTabs" aria-label="노트 종류"></nav>
+<section data-note="gacha" aria-labelledby="gachaTitle"><h2 id="gachaTitle">뽑기 기록</h2><p class="mute" id="gachaSum"></p>
+<form class="logform" id="addGacha" data-game>
+<input type="date" id="gachaDate" aria-label="뽑은 날짜" required>
+<input id="gachaName" maxlength="40" placeholder="뽑기 이름" aria-label="뽑기 이름" required>
+<input id="gachaPulls" inputmode="numeric" maxlength="9" placeholder="뽑은 횟수" aria-label="뽑은 횟수" required>
+<div class="pair"><input id="gachaCoin" list="coinNames" maxlength="20" placeholder="쓴 재화 (선택)" aria-label="쓴 재화 이름" autocomplete="off"><input id="gachaCost" inputmode="numeric" maxlength="19" placeholder="쓴 수량" aria-label="쓴 수량"></div>
+<label class="check"><input type="checkbox" id="gachaLink">재화 칸에도 '사용'으로 기록 (이미 적었다면 체크하지 마세요)</label>
+<textarea id="gachaResult" maxlength="300" placeholder="나온 캐릭터나 아이템" aria-label="뽑기 결과"></textarea>
+<label class="pick">결과 사진 (최대 3장)<input type="file" id="gachaPhotos" accept="image/*" multiple></label>
+<button id="gachaSubmit">뽑기 기록하기</button></form>
+<p class="mute" id="gachaMsg" role="alert" hidden></p>
+<ul class="rows" id="gachas"></ul><button type="button" class="del" id="gachaMore" hidden>더 보기</button></section>
+<section data-note="score" aria-labelledby="scoreTitle" hidden><h2 id="scoreTitle">리겜 성적</h2>
+<form class="logform" id="addScore" data-game>
+<input type="date" id="scoreDate" aria-label="플레이 날짜" required>
+<input id="scoreSong" maxlength="60" placeholder="곡명" aria-label="곡명" required>
+<div class="pair"><input id="scoreDiff" maxlength="20" placeholder="난이도" aria-label="난이도"><input id="scoreValue" inputmode="numeric" maxlength="19" placeholder="점수" aria-label="점수" required></div>
+<select id="scoreCombo" aria-label="결과"><option>클리어</option><option>풀콤보</option><option>올퍼펙트</option><option>실패</option></select>
+<button>성적 기록하기</button></form>
+<p class="mute" id="scoreMsg" role="alert" hidden></p>
+<ul class="rows" id="scores"></ul><button type="button" class="del" id="scoreMore" hidden>더 보기</button></section>
+<section data-note="growth" aria-labelledby="growTitle" hidden><h2 id="growTitle">성장 기록</h2>
+<form class="logform" id="addGrowth" data-game>
+<input type="date" id="growDate" aria-label="성장 날짜" required>
+<div class="pair"><input id="growLevel" inputmode="numeric" maxlength="19" placeholder="레벨" aria-label="레벨"><input id="growPower" inputmode="numeric" maxlength="19" placeholder="전투력" aria-label="전투력"></div>
+<textarea id="growMemo" maxlength="300" placeholder="장비 변화나 메모" aria-label="성장 메모"></textarea>
+<button>성장 기록하기</button></form>
+<p class="mute" id="growMsg" role="alert" hidden></p>
+<ul class="rows" id="growths"></ul><button type="button" class="del" id="growMore" hidden>더 보기</button></section>
+</div>
+<div class="view" data-view="month" hidden>
+<section aria-labelledby="sumTitle"><h2 id="sumTitle">월말 결산</h2>
+<div class="nav"><button type="button" id="sumPrev" aria-label="결산 이전 달">‹</button><strong id="sumMonth"></strong><button type="button" id="sumNext" aria-label="결산 다음 달">›</button></div>
+<div id="summary"></div></section>
+</div>
+<div class="view" data-view="set" hidden>
+<section aria-labelledby="setTitle"><h2 id="setTitle">게임 관리 · 초기화 시간</h2>
+<form class="add" id="addGame"><input id="gameNew" maxlength="30" placeholder="새 게임 이름" aria-label="새 게임 이름"><button>게임 추가</button></form>
+<form class="add" id="renGame"><input id="gameName" maxlength="30" aria-label="지금 게임 이름"><button>이름 변경</button></form>
+<button class="del" id="delGame" type="button">이 게임 삭제</button>
+<div class="set">
+<label>초기화 시각 <select id="hour"></select></label>
+<label>주간 초기화 요일 <select id="day"></select></label>
+</div>
+<p class="mute" style="margin-top:8px">지금 기기의 시간을 기준으로 해요. 게임에 맞게 바꿔주세요.</p></section>
+<section aria-labelledby="syncTitle"><h2 id="syncTitle">자동 동기화</h2>
+<p class="mute" id="syncMsg">구글 계정으로 로그인하면 폰과 PC의 기록이 자동으로 같아져요.</p>
+<p style="margin:10px 0 0"><button type="button" class="main" id="syncIn">구글 계정으로 로그인</button><button type="button" class="del" id="syncOut" hidden>로그아웃</button></p></section>
+<section aria-labelledby="backTitle"><h2 id="backTitle">백업</h2>
+<p class="mute">모든 게임의 숙제, 재화, 기록, 사진을 파일 하나로 보관해요.</p>
+<div class="logform"><button type="button" class="main" id="exportBtn">백업 파일 내보내기</button>
+<label class="pick">백업 파일 가져오기<input type="file" id="importFile" accept=".json,application/json"></label>
+<button type="button" id="importOk" hidden>지금 기록을 지우고 이 백업으로 바꾸기</button>
+<button type="button" class="del" id="importCancel" hidden>취소</button></div>
+<p id="backMsg" role="status" style="margin:8px 0 0" hidden></p></section>
+</div>
+</main>
+<button type="button" id="viewer" aria-label="사진 닫기" hidden><img id="viewerImg" alt="기록 사진 크게 보기"></button>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const DAYS=['일','월','화','수','목','금','토'];
+// 현재 주기의 시작 시각. 완료 표시는 이 값과 같을 때만 유효하므로 자동으로 초기화된다.
+function periodStart(now,type,hour,day){
+  const d=new Date(now);d.setHours(hour,0,0,0);
+  if(d>now)d.setDate(d.getDate()-1);
+  if(type==='weekly')d.setDate(d.getDate()-((d.getDay()-day+7)%7));
+  return d;
+}
+const SAMPLE=()=>({hour:6,day:1,sample:true,tasks:[
+ {id:'a',type:'daily',name:'(예시) 출석 보상 받기'},
+ {id:'b',type:'daily',name:'(예시) 일일 던전'},
+ {id:'c',type:'weekly',name:'(예시) 주간 보스'}]});
+const $=id=>document.getElementById(id);
+// 예전 저장 기록(게임 구분 없음)은 첫 번째 게임으로 옮긴다.
+function migrate(v){return v.games?v:{sample:v.sample,cur:'g1',games:[{id:'g1',name:'게임 1',hour:v.hour,day:v.day,tasks:v.tasks}]};}
+const G=()=>state.games.find(g=>g.id===state.cur)||state.games[0];
+let state=migrate(SAMPLE()),ready=false,ref=null,saving=false,dirty=false,note='';
+
+function left(ms){const m=Math.ceil(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);
+  return (d?d+'일 ':'')+(h?h+'시간 ':'')+(m%60)+'분';}
+const el=(tag,props)=>Object.assign(document.createElement(tag),props);
+
+const cache=new Map();
+function idb(mode,fn){return new Promise((ok,no)=>{const open=indexedDB.open('quest-photos',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('p');open.onerror=()=>no(open.error);
+  open.onsuccess=()=>{const d=open.result,tx=d.transaction('p',mode),r=fn(tx.objectStore('p'));
+    tx.oncomplete=()=>{d.close();ok(r.result);};tx.onerror=tx.onabort=()=>{d.close();no(tx.error);};};});}
+const putPhoto=async(id,src)=>{if(ref)await ref.collection('photos').doc(id).set({src});else await idb('readwrite',o=>o.put(src,id));cache.set(id,src);};
+async function getPhoto(id){
+  if(cache.has(id))return cache.get(id);
+  let src;
+  if(ref){const d=await ref.collection('photos').doc(id).get();src=d.exists?d.data().src:null;}
+  else src=await idb('readonly',o=>o.get(id));
+  if(typeof src!=='string'||!src.startsWith('data:image/jpeg;base64,'))throw new Error('no photo');
+  cache.set(id,src);return src;}
+async function dropPhotos(ids){for(const id of ids){cache.delete(id);
+  try{if(ref)await ref.collection('photos').doc(id).delete();else await idb('readwrite',o=>o.delete(id));}catch(e){}}}
+// 긴 변을 줄이고 저장 한도(문서당 256KB) 아래가 될 때까지 압축한다.
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    for(let side=1280;side>=320;side=Math.round(side*.75)){
+      const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      for(const q of [.82,.7,.55]){const out=c.toDataURL('image/jpeg',q);if(out.length<180000)return out;}
+    }
+    throw new Error('too large');
+  }finally{URL.revokeObjectURL(url);}
+}
+function thumbs(ids){
+  const box=el('div',{className:'photos'});
+  ids.forEach((id,n)=>{const b=el('button',{type:'button'}),img=el('img',{alt:'기록 사진 '+(n+1)});
+    b.append(img);box.append(b);
+    getPhoto(id).then(src=>{img.src=src;b.onclick=()=>{$('viewerImg').src=src;$('viewer').hidden=false;$('viewer').focus();};})
+      .catch(()=>{b.textContent='사진 없음';});});
+  return box;
+}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+let coinLimit=7;
+const MENU=[['home','숙제'],['coin','재화'],['log','기록'],['note','게임 노트'],['month','결산'],['set','설정']];
+const NOTES=[['gacha','뽑기'],['score','리겜 성적'],['growth','성장']];
+let page='home',noteTab='gacha',sumView=null;
+const limits={gachas:10,scores:10,growths:10};
+function tabButtons(box,list,current,pick){box.textContent='';
+  for(const [key,label] of list){const b=el('button',{type:'button',id:box.id+'-'+key,textContent:label});
+    b.setAttribute('aria-pressed',key===current);b.onclick=()=>{pick(key);render();$(box.id+'-'+key).focus();};box.append(b);}}
+function renderViews(){
+  tabButtons($('menu'),MENU,page,k=>{page=k;});tabButtons($('noteTabs'),NOTES,noteTab,k=>{noteTab=k;});
+  document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==page);
+  document.querySelectorAll('[data-note]').forEach(v=>v.hidden=v.dataset.note!==noteTab);}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const newest=a=>[...(a||[])].reverse().sort((x,y)=>y.date.localeCompare(x.date));
+function twoClick(label,run){const b=el('button',{type:'button',className:'del',textContent:label,disabled:!ready});
+  b.onclick=()=>{if(b.textContent===label){b.textContent='한 번 더 누르면 삭제';return;}run();};return b;}
+function row(title,lines,onDelete){const li=el('li'),head=el('div',{className:'head'});
+  head.append(el('strong',{textContent:title}),twoClick('삭제',onDelete));li.append(head);
+  for(const t of lines)if(t)li.append(el('p',{textContent:t}));return li;}
+function listing(id,moreId,items,empty,build){const ul=$(id);ul.textContent='';
+  if(!items.length)ul.append(el('li',{className:'mute',textContent:empty}));
+  for(const it of items.slice(0,moreId?limits[id]:items.length))ul.append(build(it));
+  if(moreId)$(moreId).hidden=items.length<=limits[id];}
+const remove=(field,id)=>{const g=G();g[field]=g[field].filter(x=>x.id!==id);commit();};
+const daysLeft=date=>Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today()+'T00:00:00Z'))/864e5);
+function renderEvents(game){
+  const items=[...(game.events||[])].sort((a,b)=>(daysLeft(a.date)<0)-(daysLeft(b.date)<0)||a.date.localeCompare(b.date));
+  listing('events',null,items,'등록한 이벤트가 없어요.',e=>{const d=daysLeft(e.date);
+    return row((d<0?'종료':d===0?'D-DAY':'D-'+d)+' · '+e.name,[d<0?e.date+'에 끝났어요':d===0?'오늘까지예요!':e.date+'까지 '+d+'일 남았어요'],()=>remove('events',e.id));});}
+const total=(game,name)=>(game.coins||[]).filter(c=>c.name===name).reduce((a,c)=>a+c.amt,0);
+function renderGoals(game){
+  listing('goals',null,game.goals||[],'정한 목표가 없어요.',t=>{const have=total(game,t.name),rest=t.target-have;
+    const li=row(t.name+' '+num(have)+' / '+num(t.target),[rest>0?'목표까지 '+num(rest)+' 남았어요 ('+Math.floor(Math.max(0,have)/t.target*100)+'%)':'목표를 달성했어요! 🎉'],()=>remove('goals',t.id));
+    const bar=el('progress',{max:t.target,value:Math.max(0,Math.min(have,t.target))});bar.setAttribute('aria-label',t.name+' 목표 달성 정도');li.append(bar);return li;});}
+function sumBy(items,key,val){const m=new Map();for(const i of items){if(i[key])m.set(i[key],(m.get(i[key])||0)+i[val]);}return [...m];}
+function renderGacha(game){
+  const all=game.gacha||[],cost=sumBy(all,'coin','cost').map(([n,v])=>n+' '+num(v)).join(', ');
+  $('gachaSum').textContent=all.length?'지금까지 '+num(all.reduce((a,x)=>a+x.pulls,0))+'번 뽑았어요'+(cost?' · 쓴 재화: '+cost:''):'';
+  listing('gachas','gachaMore',newest(all),'뽑기 기록이 없어요.',x=>{
+    const li=row(x.date+' · '+x.name,[num(x.pulls)+'번'+(x.coin?' · '+x.coin+' '+num(x.cost)+' 사용':''),x.result],()=>{
+      const g=G();g.gacha=g.gacha.filter(y=>y.id!==x.id);g.coins=(g.coins||[]).filter(c=>c.from!==x.id);commit();dropPhotos(x.photos||[]);});
+    if(x.photos&&x.photos.length)li.append(thumbs(x.photos));return li;});}
+function renderScores(game){
+  const all=game.scores||[],key=x=>JSON.stringify([x.song,x.diff]),best=new Map();
+  for(const x of all)best.set(key(x),Math.max(best.get(key(x))||0,x.score));
+  listing('scores','scoreMore',newest(all),'성적 기록이 없어요.',x=>row(x.song+(x.diff?' ['+x.diff+']':''),
+    [num(x.score)+'점 · '+x.combo+(x.score===best.get(key(x))?' · 🏆 이 곡 최고 점수':''),x.date],()=>remove('scores',x.id)));}
+function renderGrowth(game){
+  const all=newest(game.growth);
+  const part=(x,i,f,label)=>{if(x[f]==null)return '';const old=all.slice(i+1).find(y=>y[f]!=null),d=old?x[f]-old[f]:0;
+    return label+' '+num(x[f])+(d?' ('+signed(d)+')':'');};
+  listing('growths','growMore',all,'성장 기록이 없어요.',x=>{const i=all.indexOf(x);
+    return row(x.date,[[part(x,i,'level','레벨'),part(x,i,'power','전투력')].filter(Boolean).join(' · '),x.memo],()=>remove('growth',x.id));});}
+function renderSummary(game){
+  const now=today().slice(0,7);if(!sumView)sumView=now;
+  const mine=a=>(a||[]).filter(x=>x.date.startsWith(sumView));
+  const firsts=[game.since,...['logs','coins','gacha','scores','growth'].flatMap(f=>(game[f]||[]).map(x=>x.date))].filter(Boolean).sort();
+  $('sumMonth').textContent=sumView.slice(0,4)+'년 '+(+sumView.slice(5))+'월';
+  $('sumPrev').disabled=sumView<=(firsts[0]||now).slice(0,7);
+  $('sumNext').disabled=sumView>=[now,...firsts.map(d=>d.slice(0,7))].sort().pop();
+  const box=$('summary');box.textContent='';
+  const block=(title,lines)=>{const d=el('div',{className:'stat'});d.append(el('strong',{textContent:title}));for(const t of lines)d.append(el('p',{textContent:t}));box.append(d);return d;};
+  box.append(el('p',{textContent:game.name+'의 한 달'+(sumView===now?' (이번 달은 지금까지)':'')}));
+  const pick=h=>Object.keys(h||{}).filter(k=>k.startsWith(sumView)).map(k=>h[k]);
+  const daily=pick(game.hd),weekly=pick(game.hw),done=a=>a.reduce((n,h)=>n+h[0].length,0);
+  block('✅ 숙제',['일일 숙제 '+done(daily)+'번 완료 · 다 한 날 '+daily.filter(h=>!h[1].length).length+'일','주간 숙제 '+done(weekly)+'번 완료']);
+  const coins=mine(game.coins),names=[...new Set(coins.map(c=>c.name))];
+  block('💰 재화',names.length?names.map(n=>{const a=coins.filter(c=>c.name===n),got=a.filter(c=>c.amt>0).reduce((s,c)=>s+c.amt,0),used=a.filter(c=>c.amt<0).reduce((s,c)=>s-c.amt,0);return n+': 얻음 '+num(got)+' · 사용 '+num(used);}):['기록이 없어요']);
+  const gacha=mine(game.gacha);
+  block('🎁 뽑기',[gacha.length?num(gacha.reduce((a,x)=>a+x.pulls,0))+'번':'기록이 없어요',...sumBy(gacha,'coin','cost').map(([n,v])=>n+' '+num(v)+' 사용')]);
+  const sc=mine(game.scores);
+  if(sc.length)block('🎵 리겜',['성적 '+sc.length+'개 · 풀콤보 '+sc.filter(x=>x.combo==='풀콤보').length+'번 · 올퍼펙트 '+sc.filter(x=>x.combo==='올퍼펙트').length+'번']);
+  const gr=newest(mine(game.growth)).reverse();
+  const change=(f,label)=>{const a=gr.filter(x=>x[f]!=null);if(!a.length)return '';
+    return label+' '+num(a[0][f])+(a.length>1?' → '+num(a[a.length-1][f]):'');};
+  if(gr.length)block('🌱 성장',[change('level','레벨'),change('power','전투력'),'성장 기록 '+gr.length+'개'].filter(Boolean));
+  const logs=mine(game.logs),photos=[...logs,...gacha].flatMap(x=>x.photos||[]);
+  const last=block('📸 추억',['기록 '+logs.length+'개 · 사진 '+photos.length+'장']);
+  if(photos.length)last.append(thumbs(photos.slice(-9)));
+}
+const num=n=>n.toLocaleString('ko-KR'),signed=n=>(n>0?'+':'')+num(n);
+function renderCoins(game){
+  const all=game.coins||[],month=today().slice(0,7),sum=new Map();
+  for(const c of all){const t=sum.get(c.name)||{total:0,got:0,day:0};t.total+=c.amt;if(c.amt>0){if(c.date.startsWith(month))t.got+=c.amt;if(c.date===today())t.day+=c.amt;}sum.set(c.name,t);}
+  const box=$('sums');box.textContent='';
+  for(const [name,t] of sum){const d=el('div');
+    d.append(el('strong',{textContent:name+' · 전체 합계 '+num(t.total)}),el('span',{className:'mute',textContent:'오늘 얻음 +'+num(t.day)+' · 이번 달 얻음 +'+num(t.got)}));box.append(d);}
+  if(!sum.size)box.append(el('p',{className:'mute',textContent:'아직 기록한 재화가 없어요.'}));
+  else box.append(el('p',{className:'mute',textContent:'전체 합계는 여기에 기록한 얻음에서 사용을 뺀 값이에요.'}));
+  const dl=$('coinNames');dl.textContent='';for(const name of sum.keys())dl.append(el('option',{value:name}));
+  const ul=$('coins');ul.textContent='';
+  const days=[...new Set(all.map(c=>c.date))].sort().reverse();
+  for(const date of days.slice(0,coinLimit)){
+    const items=all.filter(c=>c.date===date).reverse(),daily=new Map();
+    for(const c of items){const t=daily.get(c.name)||[0,0];t[c.amt>0?0:1]+=c.amt;daily.set(c.name,t);}
+    const head=el('li',{className:'dayhead'});head.append(el('strong',{textContent:date+' 합계'}));
+    for(const [name,[got,used]] of daily)head.append(el('span',{textContent:name+' '+(got?'얻음 '+signed(got):'')+(got&&used?' · ':'')+(used?'사용 '+signed(used):'')}));
+    ul.append(head);
+    for(const c of items){
+      const li=el('li'),del=el('button',{type:'button',className:'del',textContent:'삭제',disabled:!ready});
+      del.onclick=()=>{if(del.textContent==='삭제'){del.textContent='한 번 더 누르면 삭제';return;}
+        const g=G();g.coins=g.coins.filter(x=>x.id!==c.id);commit();};
+      li.append(el('span',{className:'mute',textContent:c.name+' '+signed(c.amt)}),del);ul.append(li);
+    }
+  }
+  $('coinMore').hidden=days.length<=coinLimit;
+}
+function renderLogs(game){
+  const ul=$('logs');ul.textContent='';
+  const items=[...(game.logs||[])].reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  $('logEmpty').hidden=items.length>0;
+  document.querySelectorAll('#addLog input,#addLog textarea,#addLog button').forEach(x=>x.disabled=!ready);
+  for(const l of items){
+    const li=el('li'),head=el('div',{className:'head'}),btns=el('span');
+    const edit=el('button',{type:'button',className:'del',textContent:'수정',disabled:!ready});
+    const del=el('button',{type:'button',className:'del',textContent:'삭제',disabled:!ready});
+    edit.onclick=()=>{
+      const f=el('form',{className:'logform'}),i=el('textarea',{id:'e-input',value:l.text,maxLength:500});i.setAttribute('aria-label','기록 수정');
+      const cancel=el('button',{type:'button',className:'del',textContent:'취소'});cancel.onclick=()=>{i.blur();li.textContent='';render();};
+      f.append(i,el('button',{textContent:'저장'}),cancel);
+      f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;
+        const cur=(G().logs||[]).find(x=>x.id===l.id);if(cur)cur.text=v;i.blur();li.textContent='';commit();};
+      li.textContent='';li.append(f);i.focus();};
+    del.onclick=()=>{
+      if(del.textContent==='삭제'){del.textContent='한 번 더 누르면 삭제';return;}
+      const g=G();g.logs=g.logs.filter(x=>x.id!==l.id);commit();dropPhotos(l.photos||[]);};
+    btns.append(edit,del);head.append(el('strong',{textContent:l.date}),btns);
+    li.append(head,el('p',{textContent:l.text}));if(l.photos&&l.photos.length)li.append(thumbs(l.photos));ul.append(li);
+  }
+}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// 지난 내역: 저장 공간을 아끼려고 숙제 이름은 한 번만 두고 번호로 남긴다. [한 것, 안 한 것]
+function record(game){
+  const now=new Date();
+  for(const [type,field] of [['daily','hd'],['weekly','hw']]){
+    const start=periodStart(now,type,game.hour,game.day),key=ymd(start);
+    if(type==='daily'&&!game.since)game.since=key;
+    const items=game.tasks.filter(t=>t.type===type),done=items.filter(t=>t.done===start.getTime());
+    const hist=game[field]||(game[field]={});
+    if(!done.length){delete hist[key];continue;}
+    const names=game.names||(game.names=[]);
+    const num=t=>{let i=names.indexOf(t.name);if(i<0)i=names.push(t.name)-1;return i;};
+    hist[key]=[done.map(num),items.filter(t=>!done.includes(t)).map(num)];
+  }
+}
+let view=null,picked=null;
+const status=h=>!h?'none':h[1].length?'some':'all';
+function renderHistory(game){
+  const today=ymd(periodStart(new Date(),'daily',game.hour,game.day));
+  if(!view)view=new Date(+today.slice(0,4),+today.slice(5,7)-1,1);
+  const y=view.getFullYear(),m=view.getMonth(),hd=game.hd||{},hw=game.hw||{},since=game.since||today;
+  const prefix=ymd(view).slice(0,7);
+  $('month').textContent=y+'년 '+(m+1)+'월';
+  $('prev').disabled=prefix<=since.slice(0,7);$('next').disabled=prefix>=today.slice(0,7);
+  const cal=$('cal'),focus=document.activeElement&&document.activeElement.id;cal.textContent='';
+  for(const d of DAYS)cal.append(el('span',{className:'mute',textContent:d}));
+  for(let i=0;i<view.getDay();i++)cal.append(el('span'));
+  let full=0,part=0,miss=0;
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const key=prefix+'-'+String(n).padStart(2,'0'),h=hd[key],off=key<since||key>today;
+    let s=off?'':status(h);if(key===today&&s==='none')s='';
+    if(s==='all')full++;else if(s==='some')part++;else if(s==='none')miss++;
+    const mark=off?'':s==='all'?'✓':h?h[0].length+'/'+(h[0].length+h[1].length):key===today?'오늘':'–';
+    const b=el('button',{type:'button',id:'day-'+key,className:s,disabled:off});
+    b.append(String(n),el('small',{textContent:mark}));
+    b.setAttribute('aria-label',(m+1)+'월 '+n+'일 '+(s==='all'?'다 함':s==='some'?'일부 함':s==='none'?'체크 없음':''));
+    b.setAttribute('aria-pressed',picked===key);
+    b.onclick=()=>{picked=key;renderHistory(G());$('day-'+key).focus();};
+    cal.append(b);
+  }
+  if(focus&&focus.startsWith('day-')&&$(focus))$(focus).focus();
+  const count=Object.keys(hd).filter(k=>k.startsWith(prefix)).reduce((a,k)=>a+hd[k][0].length,0);
+  // 연속 기록: 오늘을 아직 다 못 했으면 어제부터 센다.
+  let streak=0;const c=new Date(today+'T12:00');
+  if(status(hd[today])!=='all')c.setDate(c.getDate()-1);
+  while(status(hd[ymd(c)])==='all'){streak++;c.setDate(c.getDate()-1);}
+  $('cheer').textContent=streak>1?streak+'일 연속으로 다 해냈어요! 🔥':count?'이 달에 일일 숙제를 '+count+'번 해냈어요! 👏':'체크하면 여기에 발자취가 쌓여요.';
+  $('tally').textContent='다 한 날 '+full+'일 · 일부 '+part+'일 · 체크 없는 날 '+miss+'일 · 완료 '+count+'번';
+  const lines=(box,h)=>{const nm=i=>(game.names||[])[i];
+    if(h[0].length)box.append(el('p',{textContent:'✅ 한 것: '+h[0].map(nm).join(', ')}));
+    if(h[1].length)box.append(el('p',{className:'mute',textContent:'⬜ 안 한 것: '+h[1].map(nm).join(', ')}));};
+  const detail=$('detail');detail.textContent='';
+  if(picked&&picked.startsWith(prefix)){
+    detail.append(el('strong',{textContent:picked}));
+    if(hd[picked])lines(detail,hd[picked]);else detail.append(el('p',{className:'mute',textContent:'이날은 체크한 일일 숙제가 없어요.'}));
+  }else detail.append(el('p',{className:'mute',textContent:'날짜를 누르면 그날 한 숙제가 보여요.'}));
+  const weeks=$('weeks');weeks.textContent='';
+  const keys=Object.keys(hw).filter(k=>k.startsWith(prefix)).sort().reverse();
+  for(const k of keys){const box=el('div');box.append(el('strong',{textContent:k+' 시작한 주'+(status(hw[k])==='all'?' · 다 함 ✓':'')}));lines(box,hw[k]);weeks.append(box);}
+  if(!keys.length)weeks.append(el('p',{className:'mute',textContent:'이 달에 체크한 주간 숙제가 아직 없어요.'}));
+}
+function render(){
+  const box=$('lists'),a=document.activeElement;
+  const drafts={},focus=a&&a.id;
+  box.querySelectorAll('.add input').forEach(i=>drafts[i.id]=i.value);
+  box.textContent='';
+  const now=new Date(),game=G(),tabs=$('tabs');
+  tabs.textContent='';
+  for(const g of state.games){
+    const b=el('button',{type:'button',id:'tab-'+g.id,textContent:g.name,disabled:!ready});
+    b.setAttribute('aria-pressed',g===game);
+    b.onclick=()=>{if(g.id===G().id)return;state.cur=g.id;$('lists').textContent='';switched();resetDel();commit();$('tab-'+g.id).focus();};
+    tabs.append(b);
+  }
+  if(document.activeElement!==$('gameName'))$('gameName').value=game.name;
+  for(const id of ['gameNew','gameName','delGame'])$(id).disabled=!ready;
+  $('delGame').disabled=!ready||state.games.length<2;
+  document.querySelectorAll('#addGame button,#renGame button').forEach(b=>b.disabled=!ready);
+  for(const [type,title] of [['daily','일일 숙제'],['weekly','주간 숙제']]){
+    const start=periodStart(now,type,game.hour,game.day),key=start.getTime();
+    const next=new Date(start);next.setDate(next.getDate()+(type==='daily'?1:7));
+    const items=game.tasks.filter(t=>t.type===type),n=items.filter(t=>t.done===key).length;
+    const s=el('section'),head=el('div',{className:'head'});
+    head.append(el('h2',{textContent:title}),el('strong',{textContent:items.length&&n===items.length?'모두 완료!':n+' / '+items.length}));
+    const ul=el('ul');
+    for(const t of items){
+      const li=el('li'),lab=el('label');
+      const c=el('input',{type:'checkbox',id:'c-'+t.id,checked:t.done===key,disabled:!ready});
+      c.onchange=()=>{t.done=c.checked?periodStart(new Date(),type,game.hour,game.day).getTime():null;commit();};
+      lab.append(c,el('span',{textContent:t.name}));
+      const del=el('button',{className:'del',id:'d-'+t.id,textContent:'삭제',disabled:!ready});
+      del.onclick=()=>{
+        if(del.textContent==='삭제'){del.textContent='한 번 더 누르면 삭제';return;}
+        game.tasks=game.tasks.filter(x=>x.id!==t.id);commit();};
+      const edit=el('button',{className:'del',id:'e-'+t.id,textContent:'수정',disabled:!ready});
+      edit.onclick=()=>{
+        const f=el('form',{className:'add'});f.style.cssText='flex:1;min-width:0;margin:8px 0';
+        const i=el('input',{id:'e-input',value:t.name,maxLength:60});i.setAttribute('aria-label','숙제 이름 수정');
+        const cancel=el('button',{type:'button',className:'del',textContent:'취소'});cancel.onclick=()=>{i.blur();render();};
+        f.append(i,el('button',{textContent:'저장'}),cancel);
+        f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;
+          const cur=game.tasks.find(x=>x.id===t.id);if(cur)cur.name=v;i.blur();commit();};
+        li.textContent='';li.append(f);i.focus();};
+      li.append(lab,edit,del);ul.append(li);
+    }
+    const form=el('form',{className:'add'});
+    const input=el('input',{id:'new-'+type,placeholder:title+' 추가',maxLength:60,disabled:!ready,value:drafts['new-'+type]||''});
+    input.setAttribute('aria-label',title+' 이름');
+    form.append(input,el('button',{textContent:'추가',disabled:!ready}));
+    form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;
+      game.tasks.push({id:Date.now().toString(36),type,name});input.value='';commit();$('new-'+type).focus();};
+    s.append(head,el('p',{className:'mute',textContent:'초기화까지 '+left(next-now)}),
+      el('progress',{max:items.length||1,value:n}),ul);
+    if(!items.length)s.append(el('p',{className:'mute',textContent:'아래에 숙제를 추가해 보세요.'}));
+    s.append(form);box.append(s);
+  }
+  renderViews();renderEvents(game);renderGoals(game);renderGacha(game);renderScores(game);renderGrowth(game);renderSummary(game);
+  renderCoins(game);
+  renderLogs(game);
+  renderHistory(game);
+  document.querySelectorAll('form[data-game] input,form[data-game] select,form[data-game] textarea,form[data-game] button,#exportBtn,#importFile').forEach(x=>x.disabled=!ready);
+  if(focus&&$(focus))$(focus).focus();
+  $('hour').value=game.hour;$('day').value=game.day;
+  $('hour').disabled=$('day').disabled=!ready;
+  if(note)$('status').textContent=note;
+}
+function local(){try{localStorage.setItem('quest',JSON.stringify(state));}catch(e){return false}return true}
+const PART=60000;let parts=null;
+async function writeDoc(){
+  const text=JSON.stringify(state),before=parts;
+  if(text.length<=PART){await ref.set({j:text});parts=null;}
+  else{const gen=uid(),n=Math.ceil(text.length/PART);
+    for(let i=0;i<n;i++)await ref.collection('parts').doc(gen+'-'+i).set({s:text.slice(i*PART,(i+1)*PART)});
+    await ref.set({chunked:gen,n});parts={gen,n};}
+  if(before)for(let i=0;i<before.n;i++){try{await ref.collection('parts').doc(before.gen+'-'+i).delete();}catch(e){}}
+}
+async function readDoc(doc,data){
+  if(typeof data.j==='string')return {value:JSON.parse(data.j),parts:null};
+  if(!data.chunked)return {value:data,parts:null};
+  const got=await Promise.all(Array.from({length:data.n},(_,i)=>doc.collection('parts').doc(data.chunked+'-'+i).get()));
+  if(got.some(d=>!d.exists))throw new Error('missing part');
+  return {value:JSON.parse(got.map(d=>d.data().s).join('')),parts:{gen:data.chunked,n:data.n}};
+}
+async function flush(){
+  if(saving)return;saving=true;
+  while(dirty){dirty=false;
+    try{await writeDoc();note='저장됐어요';}
+    catch(e){console.error(e);note='저장하지 못했어요. ('+((e&&e.code)||(e&&e.message)||'오류')+') 인터넷 연결을 확인한 뒤 다시 체크해 주세요.';}
+  }
+  saving=false;render();
+}
+function commit(){
+  state.sample=false;
+  state.games.forEach(record);
+  if(ref){dirty=true;note='저장 중…';flush();}
+  else note=local()?'이 컴퓨터에 저장됐어요':'저장할 수 없는 환경이라, 창을 닫으면 기록이 사라져요.';
+  render();
+}
+for(let h=0;h<24;h++)$('hour').append(el('option',{value:h,textContent:String(h).padStart(2,'0')+':00'}));
+DAYS.forEach((d,i)=>$('day').append(el('option',{value:i,textContent:d+'요일'})));
+$('hour').onchange=e=>{G().hour=+e.target.value;commit();};
+$('day').onchange=e=>{G().day=+e.target.value;commit();};
+
+$('logDate').value=today();
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderHistory(G());};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderHistory(G());};
+let busy=false;
+const say=m=>message('logMsg',m);
+$('viewer').onclick=()=>{$('viewer').hidden=true;};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('viewer').hidden=true;});
+// 사진을 먼저 저장한 뒤 항목을 추가한다. 실패하면 저장한 사진을 지운다.
+async function addWithPhotos(files,msgId,button,field,entry){
+  if(files.length>3)return message(msgId,'사진은 3장까지 고를 수 있어요. 다시 골라주세요.');
+  const gid=G().id,ids=[],label=button.textContent,form=button.closest('form');
+  busy=true;button.textContent='저장 중…';message(msgId,'');
+  try{
+    for(let i=0;i<files.length;i++){
+      let src;try{src=await shrink(files[i]);}catch(err){throw '열 수 없는 사진이 있어요. JPG나 PNG 사진으로 다시 골라주세요.';}
+      const id='p'+entry.id+'-'+i;
+      try{await putPhoto(id,src);}catch(err){throw '사진을 저장하지 못했어요. 저장 공간이나 연결 상태를 확인해 주세요.';}
+      ids.push(id);
+    }
+    const g=state.games.find(x=>x.id===gid);if(!g)throw '게임이 삭제돼서 기록하지 못했어요.';
+    entry.photos=ids;(g[field]=g[field]||[]).push(entry);
+    if(entry.link){(g.coins=g.coins||[]).push({id:uid(),from:entry.id,date:entry.date,name:entry.coin,amt:-entry.cost});}
+    delete entry.link;
+    if(G().id===gid){form.reset();DATES.forEach(id=>{if(form.contains($(id)))$(id).value=entry.date;});}
+    commit();
+  }catch(err){message(msgId,typeof err==='string'?err:'기록하지 못했어요. 다시 시도해 주세요.');dropPhotos(ids);}
+  busy=false;button.textContent=label;
+}
+$('addLog').onsubmit=e=>{e.preventDefault();
+  const text=$('logText').value.trim(),files=[...$('logPhotos').files];
+  if(busy||!ready||(!text&&!files.length))return;
+  addWithPhotos(files,'logMsg',$('logSubmit'),'logs',{id:uid(),date:$('logDate').value||today(),text});
+};
+$('addGacha').onsubmit=e=>{e.preventDefault();if(busy||!ready)return;
+  const name=$('gachaName').value.trim(),pulls=whole('gachaPulls'),coin=$('gachaCoin').value.trim(),cost=whole('gachaCost'),link=$('gachaLink').checked;
+  if(!name)return message('gachaMsg','뽑기 이름을 적어주세요.');
+  if(!(pulls>=1))return message('gachaMsg','뽑은 횟수를 1 이상의 숫자로 적어주세요.');
+  if((coin||cost!==null||link)&&!(coin&&cost>=1))return message('gachaMsg','쓴 재화 이름과 수량(1 이상)을 함께 적어주세요.');
+  addWithPhotos([...$('gachaPhotos').files],'gachaMsg',$('gachaSubmit'),'gacha',
+    {id:uid(),date:$('gachaDate').value||today(),name,pulls,coin,cost:cost||0,link,result:$('gachaResult').value.trim()});
+};
+function simple(formId,field,msgId,read){$(formId).onsubmit=e=>{e.preventDefault();if(!ready)return;
+  const v=read();if(typeof v==='string')return msgId&&message(msgId,v);
+  const g=G();(g[field]=g[field]||[]).push({id:uid(),...v});if(msgId)message(msgId,'');
+  const date=v.date;$(formId).reset();DATES.forEach(id=>{if($(formId).contains($(id)))$(id).value=date;});commit();};}
+simple('addEvent','events',null,()=>{const name=$('eventName').value.trim(),date=$('eventDate').value;return name&&date?{name,date}:'';});
+simple('addScore','scores','scoreMsg',()=>{const song=$('scoreSong').value.trim(),score=whole('scoreValue');
+  if(!song||!(score>=0)||score===null)return '곡명과 점수(숫자)를 적어주세요.';
+  return {date:$('scoreDate').value||today(),song,diff:$('scoreDiff').value.trim(),score,combo:$('scoreCombo').value};});
+simple('addGrowth','growth','growMsg',()=>{const level=whole('growLevel'),power=whole('growPower'),memo=$('growMemo').value.trim();
+  if(Number.isNaN(level)||Number.isNaN(power))return '레벨과 전투력은 숫자로 적어주세요.';
+  if(level===null&&power===null&&!memo)return '레벨, 전투력, 메모 중 하나는 적어주세요.';
+  return {date:$('growDate').value||today(),level,power,memo};});
+$('addGoal').onsubmit=e=>{e.preventDefault();if(!ready)return;
+  const name=$('goalName').value.trim(),target=whole('goalAmt');if(!name||!(target>=1))return;
+  const g=G();g.goals=(g.goals||[]).filter(x=>x.name!==name);g.goals.push({id:uid(),name,target});$('addGoal').reset();commit();};
+for(const [btn,key,draw] of [['gachaMore','gachas',renderGacha],['scoreMore','scores',renderScores],['growMore','growths',renderGrowth]])
+  $(btn).onclick=()=>{limits[key]+=20;draw(G());};
+const shift=n=>{const d=new Date(+sumView.slice(0,4),+sumView.slice(5)-1+n,1);sumView=ymd(d).slice(0,7);renderSummary(G());};
+$('sumPrev').onclick=()=>shift(-1);$('sumNext').onclick=()=>shift(1);
+
+// ---- 백업 ----
+const photoIds=v=>v.games.flatMap(g=>[...(g.logs||[]),...(g.gacha||[])].flatMap(x=>x.photos||[]));
+const backSay=m=>message('backMsg',m);
+let downloads=null,incoming=null;
+window.backupDone=ok=>backSay(ok?'백업 파일을 저장했어요.':'백업 파일을 저장하지 못했어요. 다시 시도해 주세요.');
+$('exportBtn').onclick=async()=>{if(!ready||busy)return;busy=true;backSay('백업을 만드는 중…');
+  try{
+    const data=JSON.parse(JSON.stringify(state)),photos={};let lost=0;
+    for(const id of photoIds(data)){try{photos[id]=await getPhoto(id);}catch(e){lost++;}}
+    const name='binilog-backup-'+today()+'.json',text=JSON.stringify({app:'binilog',version:1,state:data,photos});
+    const warn=lost?' 읽지 못한 사진 '+lost+'장은 빠졌어요.':'';
+    if(window.AndroidBackup){backSay('저장할 위치를 골라주세요.'+warn);window.AndroidBackup.save(name,text);}
+    else if(downloads){await downloads.save({filename:name,data:text});backSay('백업 파일을 내보냈어요.'+warn);}
+    else if(window.claude){backSay('이 화면에서는 파일을 저장할 수 없어요. 다른 브라우저에서 다시 시도해 주세요.');}
+    else{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=el('a',{href:url,download:name});
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      backSay('다운로드 폴더에 '+name+' 파일이 생겼는지 확인해 주세요.'+warn);}
+  }catch(e){backSay(e&&e.code==='declined'?'내보내기를 취소했어요.':'백업을 만들지 못했어요. 다시 시도해 주세요.');}
+  busy=false;
+};
+// 가져온 파일은 화면이 기대하는 모양인지 모두 확인한다.
+function valid(v){
+  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),str=x=>typeof x==='string',int=x=>Number.isSafeInteger(x);
+  const id=x=>str(x)&&/^[\w-]{1,80}$/.test(x),date=x=>str(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse(x));
+  const list=(a,f)=>a===undefined||(Array.isArray(a)&&a.every(x=>obj(x)&&f(x)));
+  const pics=a=>a===undefined||(Array.isArray(a)&&a.every(id));
+  const num0=x=>x===null||x===undefined||int(x);
+  const hist=(h,n)=>h===undefined||(obj(h)&&Object.entries(h).every(([k,v])=>date(k)&&Array.isArray(v)&&v.length===2&&v.every(a=>Array.isArray(a)&&a.every(i=>int(i)&&i>=0&&i<n))));
+  return obj(v)&&Array.isArray(v.games)&&v.games.length>0&&v.games.every(g=>{if(!obj(g))return false;
+    const n=Array.isArray(g.names)?g.names.length:0;
+    return id(g.id)&&str(g.name)&&int(g.hour)&&g.hour>=0&&g.hour<24&&int(g.day)&&g.day>=0&&g.day<7
+    &&Array.isArray(g.tasks)&&list(g.tasks,t=>id(t.id)&&str(t.name)&&['daily','weekly'].includes(t.type))
+    &&(g.since===undefined||date(g.since))&&(g.names===undefined||(Array.isArray(g.names)&&g.names.every(str)))&&hist(g.hd,n)&&hist(g.hw,n)
+    &&list(g.logs,x=>id(x.id)&&date(x.date)&&str(x.text)&&pics(x.photos))
+    &&list(g.coins,x=>id(x.id)&&date(x.date)&&str(x.name)&&int(x.amt))
+    &&list(g.events,x=>id(x.id)&&date(x.date)&&str(x.name))
+    &&list(g.goals,x=>id(x.id)&&str(x.name)&&int(x.target)&&x.target>0)
+    &&list(g.gacha,x=>id(x.id)&&date(x.date)&&str(x.name)&&int(x.pulls)&&str(x.coin)&&int(x.cost)&&str(x.result)&&pics(x.photos))
+    &&list(g.scores,x=>id(x.id)&&date(x.date)&&str(x.song)&&str(x.diff)&&int(x.score)&&str(x.combo))
+    &&list(g.growth,x=>id(x.id)&&date(x.date)&&num0(x.level)&&num0(x.power)&&str(x.memo));});
+}
+function endImport(){incoming=null;$('importFile').value='';$('importOk').hidden=$('importCancel').hidden=true;}
+$('importCancel').onclick=()=>{endImport();backSay('가져오기를 취소했어요.');};
+$('importFile').onchange=async()=>{const file=$('importFile').files[0];if(!file||busy)return;
+  incoming=null;$('importOk').hidden=$('importCancel').hidden=true;
+  try{const data=JSON.parse(await file.text());
+    if(!data||data.app!=='binilog'||data.version!==1||!valid(data.state)||!data.photos||typeof data.photos!=='object')throw 0;
+    incoming=data;$('importOk').hidden=$('importCancel').hidden=false;
+    backSay((file.name)+' · 게임 '+data.state.games.length+'개, 사진 '+Object.keys(data.photos).length+'장. 가져오면 지금 앱의 기록은 모두 이 백업으로 바뀌어요.');
+  }catch(e){endImport();backSay('비니로그 백업 파일이 아니거나 파일이 손상됐어요. 지금 기록은 그대로예요.');}
+};
+$('importOk').onclick=async()=>{if(!incoming||!ready||busy)return;busy=true;$('importOk').disabled=true;backSay('가져오는 중…');
+  const data=incoming,next=JSON.parse(JSON.stringify(data.state)),old=state,added=[],map=new Map(),stamp=uid();let lost=0;
+  try{
+    // 새 번호로 저장해서, 중간에 실패해도 지금 사진은 그대로 둔다.
+    for(const id of photoIds(next)){const src=data.photos[id];
+      if(typeof src!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src)){lost++;continue;}
+      const nid='i'+stamp+'-'+added.length;await putPhoto(nid,src);added.push(nid);map.set(id,nid);}
+    for(const g of next.games)for(const x of [...(g.logs||[]),...(g.gacha||[])])x.photos=(x.photos||[]).map(i=>map.get(i)).filter(Boolean);
+    next.cur=next.games.some(g=>g.id===next.cur)?next.cur:next.games[0].id;next.sample=false;
+    while(saving)await new Promise(r=>setTimeout(r,100));
+    state=next;
+    if(ref){saving=true;try{await writeDoc();}finally{saving=false;}}else if(!local())throw new Error('full');
+    $('lists').textContent='';switched();endImport();
+    await dropPhotos(photoIds(old).filter(i=>!added.includes(i)));
+    backSay('백업을 가져왔어요.'+(lost?' 파일에 없던 사진 '+lost+'장은 빠졌어요.':''));
+  }catch(e){state=old;await dropPhotos(added);backSay('가져오지 못했어요. 저장 공간이나 연결 상태를 확인해 주세요. 지금 기록은 그대로예요.');if(ref){dirty=true;flush();}}
+  busy=false;$('importOk').disabled=false;render();
+};
+$('coinDate').value=today();
+$('coinMore').onclick=()=>{coinLimit+=14;renderCoins(G());};
+const coinSay=m=>{$('coinMsg').textContent=m;$('coinMsg').hidden=!m;};
+const DATES=['coinDate','logDate','gachaDate','scoreDate','growDate'];
+const message=(id,m)=>{$(id).textContent=m;$(id).hidden=!m;};
+function switched(){
+  document.querySelectorAll('form[data-game]').forEach(f=>f.reset());DATES.forEach(id=>$(id).value=today());
+  for(const id of ['coinMsg','logMsg','gachaMsg','scoreMsg','growMsg'])message(id,'');
+  coinLimit=7;for(const k in limits)limits[k]=10;view=null;picked=null;sumView=null;}
+// 쉼표를 허용하는 0 이상의 정수. 비었으면 null, 잘못 적으면 NaN.
+function whole(id){const raw=$(id).value.replace(/[,\s]/g,'');if(!raw)return null;const n=Number(raw);return /^\d+$/.test(raw)&&n<=1e15?n:NaN;}
+$('addCoin').onsubmit=e=>{e.preventDefault();if(!ready)return;
+  const name=$('coinName').value.trim(),raw=$('coinAmt').value.replace(/[,\s]/g,''),n=Number(raw);
+  if(!name)return coinSay('재화 이름을 적어주세요.');
+  if(!/^\d+$/.test(raw)||!Number.isSafeInteger(n)||n<1||n>1e15)return coinSay('수량은 1부터 1,000조까지의 숫자로 적어주세요.');
+  const g=G();(g.coins=g.coins||[]).push({id:Date.now().toString(36),date:$('coinDate').value||today(),name,amt:n*+$('coinKind').value});
+  $('coinAmt').value='';coinSay('');commit();};
+function resetDel(){$('delGame').textContent='이 게임 삭제';}
+$('addGame').onsubmit=e=>{e.preventDefault();const name=$('gameNew').value.trim();if(!name||!ready)return;
+  const id='g'+Date.now().toString(36);state.games.push({id,name,hour:6,day:1,tasks:[]});state.cur=id;switched();
+  $('gameNew').value='';$('lists').textContent='';resetDel();commit();};
+$('renGame').onsubmit=e=>{e.preventDefault();const name=$('gameName').value.trim();if(!name||!ready)return;G().name=name;commit();};
+$('delGame').onclick=()=>{const b=$('delGame');
+  if(b.textContent==='이 게임 삭제'){b.textContent='「'+G().name+'」의 모든 기록까지 지워져요. 한 번 더 누르면 삭제';return;}
+  const id=G().id;dropPhotos(photoIds({games:[G()]}));state.games=state.games.filter(g=>g.id!==id);state.cur=state.games[0].id;switched();resetDel();commit();};
+function useLocal(){
+  try{const v=JSON.parse(localStorage.getItem('quest'));if(v&&(Array.isArray(v.games)||Array.isArray(v.tasks)))state=migrate(v);}catch(e){}
+  state.games.forEach(record);
+  ready=true;note='이 컴퓨터에 저장돼요';render();
+}
+const FBCFG={apiKey:"AIzaSyD6Uyzg3cVfFxr4dvGuL8squl0VG9XYg8o",authDomain:"binilog-b30fa.firebaseapp.com",projectId:"binilog-b30fa",storageBucket:"binilog-b30fa.firebasestorage.app",messagingSenderId:"280643351527",appId:"1:280643351527:web:60a62292808dddd0fd0342"};
+const syncSay=m=>{$('syncMsg').textContent=m;};
+function syncUI(u){$('syncIn').hidden=!!u;$('syncOut').hidden=!u;
+  syncSay(u?(u.email||'구글')+' 계정으로 자동 동기화 중이에요.':'구글 계정으로 로그인하면 폰과 PC의 기록이 자동으로 같아져요.');}
+function fbAuth(){
+  return new Promise(res=>{
+    if(typeof firebase==='undefined'||location.protocol==='file:')return res(null);
+    try{if(!firebase.apps.length)firebase.initializeApp(FBCFG);}catch(e){return res(null);}
+    const off=firebase.auth().onAuthStateChanged(u=>{off();res(u);},()=>res(null));
+  });
+}
+$('syncIn').onclick=async()=>{
+  if(location.protocol==='file:')return syncSay('파일로 직접 열면 로그인할 수 없어요. 웹 주소로 열어주세요.');
+  if(typeof firebase==='undefined')return syncSay('로그인 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(FBCFG);
+    await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    location.reload();
+  }catch(e){const c=e&&e.code;
+    if(c==='auth/popup-blocked'){try{await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());}catch(x){}return;}
+    syncSay(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'로그인을 취소했어요.'
+      :c==='auth/unauthorized-domain'?'이 주소('+location.hostname+')가 Firebase 승인된 도메인에 없어요. 콘솔의 Authentication > 설정 > 승인된 도메인에 추가해 주세요.'
+      :'로그인하지 못했어요. ('+(c||'오류')+')');
+  }
+};
+$('syncOut').onclick=async()=>{try{await firebase.auth().signOut();}catch(e){}location.reload();};
+async function boot(){
+  render();
+  let db=null,userId=null,fb=false;
+  try{if(window.claude){db=await claude.use('db');const u=await claude.use('user');userId=u&&await u.id();}}catch(e){}
+  if(window.claude)claude.use('downloads').then(d=>{downloads=d;}).catch(()=>{});
+  if(!db||!userId){
+    const u=await fbAuth();syncUI(u);
+    if(u){try{db=firebase.firestore();try{await db.enablePersistence({synchronizeTabs:true});}catch(e){}userId=u.uid;fb=true;}catch(e){db=null;}}
+  }
+  if(!db||!userId)return useLocal();
+  if(fb){try{const v=JSON.parse(localStorage.getItem('quest'));
+    if(v&&(Array.isArray(v.games)||Array.isArray(v.tasks))){const m=migrate(v);
+      if(photoIds(m).length)syncSay('이 기기에만 있던 사진 기록은 자동으로 옮기지 못해요. 설정의 백업 내보내기와 가져오기로 옮겨주세요.');else state=m;}}catch(e){}}
+  const doc=fb?db.doc('users/'+userId):db.doc('data/users/'+userId+'/checklist');
+  const timer=setTimeout(()=>{if(!ready){note='저장된 기록을 아직 불러오지 못했어요.';render();}},10000);
+  let latest=0;
+  doc.onSnapshot(async snap=>{
+    if(!snap.exists&&snap.metadata.fromCache)return;
+    if(saving||dirty||snap.metadata.hasPendingWrites)return;
+    const turn=++latest;let loaded=null;
+    if(snap.exists){
+      try{loaded=await readDoc(doc,JSON.parse(JSON.stringify(snap.data())));}
+      catch(e){if(!ready){note='저장된 기록을 아직 불러오지 못했어요. 잠시 뒤 다시 열어주세요.';render();}return;}
+      if(turn!==latest||saving||dirty)return;
+      state=migrate(loaded.value);parts=loaded.parts;
+    }
+    clearTimeout(timer);
+    ref=doc;ready=true;state.games.forEach(record);
+    note=state.sample?'예시 숙제가 들어 있어요. 지우고 내 숙제를 넣어보세요.':'저장된 기록을 불러왔어요';
+    render();
+    if(fb&&!snap.exists&&!state.sample){dirty=true;note='저장 중…';flush();}
+  },err=>{clearTimeout(timer);
+    if(fb)syncSay('클라우드에 연결하지 못했어요. ('+((err&&err.code)||'오류')+') Firestore 규칙을 확인해 주세요.');
+    useLocal();});
+}
+setInterval(()=>{if(!/^(new-|d-|e-)/.test(document.activeElement.id)&&!$('e-input'))render();},30000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+DATES.forEach(id=>$(id).value=today());
+boot();
+</script>
+</body></html>
